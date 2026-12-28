@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L7GoodID DDoS Botnet - KyyTzy</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght=400;700;900&family=Roboto:wght=300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <video autoplay loop muted id="bg-video">
+        <source src="https://assets.mixkit.co/videos/preview/mixtech-cyber-network-connections-32888-large.mp4" type="video/mp4">
+    </video>
+    <audio id="bg-audio" loop autoplay>
+        <source src="https://files.catbox.moe/igmt5e.mp4" type="audio/mp3">
+    </audio>
+
+    <canvas id="matrixCanvas"></canvas>
+
+    <div class="overlay"></div>
+    
+    <div class="container">
+        <header>
+            <div class="logo">
+                <span class="glitch" data-text="L7GoodID">L7GoodID</span>
+                <span class="glitch" data-text="Botnet">Botnet</span>
+                <span class="version">v3.0</span>
+            </div>
+            <div class="status-panel">
+                <div class="status-item">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>System: <span class="online">ONLINE</span></span>
+                </div>
+                <div class="status-item">
+                    <i class="fas fa-microchip"></i>
+                    <span>CPU: <span id="cpuUsage">0%</span></span>
+                </div>
+                <div class="status-item">
+                    <i class="fas fa-memory"></i>
+                    <span>RAM: <span id="ramUsage">0MB</span></span>
+                </div>
+                <div class="status-item">
+                    <i class="fas fa-clock"></i>
+                    <span id="clock">00:00:00</span>
+                </div>
+            </div>
+            <div class="audio-control">
+                <button id="muteBtn" class="cyber-button">
+                    <i class="fas fa-volume-up"></i>
+                </button>
+            </div>
+        </header>
+        <div class="main-content">
+            <div class="attack-panel">
+                <div class="panel-title">
+                    <i class="fas fa-bolt"></i>
+                    <h2>ATTACK PARAMETERS</h2>
+                    <i class="fas fa-bolt"></i>
+                </div>
+                
+                <div class="input-group">
+                    <label><i class="fas fa-bullseye"></i> Target URL/IP</label>
+                    <input type="text" id="target" placeholder="https://target.com or 192.168.1.1">
+                </div>
+                
+                <div class="input-row">
+                    <div class="input-group">
+                        <label><i class="fas fa-plug"></i> Port</label>
+                        <input type="number" id="port" value="80" min="1" max="65535">
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-hourglass"></i> Duration (s)</label>
+                        <input type="number" id="duration" value="60" min="1" max="3600">
+                    </div>
+                </div>
+                
+                <div class="input-row">
+                    <div class="input-group">
+                        <label><i class="fas fa-tachometer-alt"></i> Threads</label>
+                        <input type="number" id="threads" value="1000" min="1" max="10000">
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-random"></i> Method</label>
+                        <select id="method">
+                            <option value="http_flood">HTTP FLOOD</option>
+                            <option value="https_flood">HTTPS FLOOD</option>
+                            <option value="tcp_flood">TCP FLOOD</option>
+                            <option value="udp_flood">UDP FLOOD</option>
+                            <option value="slowloris">SLOWLORIS</option>
+                            <option value="cf_bypass">CLOUDFLARE BYPASS</option>
+                            <option value="h2_flood">HTTP/2 FLOOD</option>
+                            <option value="h3_flood">HTTP/3 FLOOD</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="proxy-section">
+                    <div class="section-header">
+                        <i class="fas fa-network-wired"></i>
+                        <h3>PROXY MANAGER</h3>
+                        <i class="fas fa-cog" id="proxySettings"></i>
+                    </div>
+                    
+                    <div class="proxy-stats">
+                        <div class="stat-box">
+                            <span class="stat-label">Total</span>
+                            <span class="stat-value" id="totalProxies">0</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Working</span>
+                            <span class="stat-value" id="workingProxies">0</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Dead</span>
+                            <span class="stat-value" id="deadProxies">0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="proxy-actions">
+                        <button class="cyber-button small" onclick="loadProxies()">
+                            <i class="fas fa-sync-alt"></i> Load
+                        </button>
+                        <button class="cyber-button small" onclick="checkProxies()">
+                            <i class="fas fa-check-circle"></i> Check
+                        </button>
+                        <button class="cyber-button small" onclick="addProxy()">
+                            <i class="fas fa-plus"></i> Add
+                        </button>
+                        <button class="cyber-button small" onclick="clearProxies()">
+                            <i class="fas fa-trash"></i> Clear
+                        </button>
+                    </div>
+                    
+                    <textarea id="proxyList" placeholder="Enter proxies (ip:port)&#10;1.1.1.1:8080&#10;2.2.2.2:3128"></textarea>
+                </div>
+
+                <div class="botnet-section">
+                    <div class="section-header">
+                        <i class="fas fa-robot"></i>
+                        <h3>BOTNET CONTROLLER</h3>
+                        <i class="fas fa-plug"></i>
+                    </div>
+                    
+                    <div class="botnet-stats">
+                        <div class="stat-box">
+                            <span class="stat-label">Bots Online</span>
+                            <span class="stat-value" id="botsOnline">0</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Total Bots</span>
+                            <span class="stat-value" id="totalBots">0</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Power</span>
+                            <span class="stat-value" id="botPower">0 Gbps</span>
+                        </div>
+                    </div>
+                    
+                    <div class="botnet-actions">
+                        <button class="cyber-button small" onclick="scanBots()">
+                            <i class="fas fa-search"></i> Scan
+                        </button>
+                        <button class="cyber-button small" onclick="deployBots()">
+                            <i class="fas fa-cloud-upload-alt"></i> Deploy
+                        </button>
+                        <button class="cyber-button small" onclick="updateBots()">
+                            <i class="fas fa-sync"></i> Update
+                        </button>
+                        <button class="cyber-button small" onclick="killBots()">
+                            <i class="fas fa-skull"></i> Kill
+                        </button>
+                    </div>
+                </div>
+
+                <button class="attack-button" onclick="startAttack()" id="attackBtn">
+                    <i class="fas fa-bomb"></i>
+                    <span>LAUNCH ATTACK</span>
+                    <i class="fas fa-bomb"></i>
+                </button>
+            </div>
+
+            <div class="stats-panel">
+                <div class="panel-title">
+                    <i class="fas fa-chart-line"></i>
+                    <h2>LIVE STATISTICS</h2>
+                    <i class="fas fa-chart-line"></i>
+                </div>
+
+                <canvas id="attackGraph" width="400" height="200"></canvas>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <i class="fas fa-rocket"></i>
+                        <span class="stat-card-label">Requests</span>
+                        <span class="stat-card-value" id="requests">0</span>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-check-circle"></i>
+                        <span class="stat-card-label">Success</span>
+                        <span class="stat-card-value" id="success">0</span>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-times-circle"></i>
+                        <span class="stat-card-label">Failed</span>
+                        <span class="stat-card-value" id="failed">0</span>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-ban"></i>
+                        <span class="stat-card-label">Blocked</span>
+                        <span class="stat-card-value" id="blocked">0</span>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span class="stat-card-label">RPS</span>
+                        <span class="stat-card-value" id="rps">0</span>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-download"></i>
+                        <span class="stat-card-label">Bandwidth</span>
+                        <span class="stat-card-value" id="bandwidth">0 MB/s</span>
+                    </div>
+                </div>
+
+                <div class="log-section">
+                    <div class="section-header">
+                        <i class="fas fa-terminal"></i>
+                        <h3>ATTACK LOG</h3>
+                        <i class="fas fa-trash" onclick="clearLog()" style="cursor: pointer;"></i>
+                    </div>
+                    <div class="log-container" id="logContainer">
+                        <div class="log-entry system">[SYSTEM] Quantum DDoS Controller initialized</div>
+                        <div class="log-entry success">[INFO] Loaded 0 proxies</div>
+                        <div class="log-entry warning">[WARN] Waiting for target input</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer>
+            <div class="credits">
+                <i class="fas fa-copyright"></i> 2k26 L7GoodID Botnet Controller | Developed by KyyTzy
+            </div>
+            <div class="links">
+                <a href="#"><i class="fab fa-github"></i></a>
+                <a href="#"><i class="fab fa-telegram"></i></a>
+                <a href="#"><i class="fab fa-discord"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+            </div>
+        </footer>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
